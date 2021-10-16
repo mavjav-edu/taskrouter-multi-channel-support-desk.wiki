@@ -32,17 +32,17 @@ button](https://twilio-cms-prod.s3.amazonaws.com/images/button.width-500.png)](h
 Let’s take a quick look at the collection of tools we’ll be using to
 build our support desk:
 
--   [Python](https://www.python.org/) to build and execute our
+- [Python](https://www.python.org/) to build and execute our
     application code which is also [available on
     GitHub](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk)
--   A [Twilio account](https://www.twilio.com/try-twilio) and at least
+- A [Twilio account](https://www.twilio.com/try-twilio) and at least
     one active [Twilio phone
     number](https://www.twilio.com/user/account/phone-numbers/incoming)
--   A [Flask](http://flask.pocoo.org/) application that generates a
+- A [Flask](http://flask.pocoo.org/) application that generates a
     response with the [Twilio Python helper
     library](https://github.com/twilio/twilio-python) version 3.7.0 or
     greater
--   [Ngrok](https://ngrok.com/) for a secure tunnel to our running Flask
+- [Ngrok](https://ngrok.com/) for a secure tunnel to our running Flask
     application server
 
 Sign up for a [Twilio account](https://www.twilio.com/try-twilio) and
@@ -70,11 +70,15 @@ the following command. Virtualenv will create a directory for you with
 an isolated Python interpreter that’s clean of extraneous libraries and
 dependencies.
 
+```console
 virtualenv supportdesk
+```
 
-Be sure to activate the virtualenv before we install the dependencies.
+Be sure to activate the `virtualenv` before we install the dependencies.
 
+```console
 source supportdesk/bin/activate
+```
 
 The dependencies we need for this project are the Twilio helper library
 and Flask. To install them run the following
@@ -85,7 +89,9 @@ guides for
 [Mac OS X](http://docs.python-guide.org/en/latest/starting/install/osx/)
 and [Linux](https://pip.pypa.io/en/latest/installing.html).
 
+```console
 pip install twilio flask
+```
 
 Now your environment is ready to execute Python code that relies on
 Flask and the Twilio helper library, so let’s write the code to make
@@ -95,13 +101,13 @@ with this code in case you don’t want to type it all in. Let’s get
 started by creating a new file named app.py. At the top of our new file
 add the following imports.
 
-``` twlo-code
+```py3
 import os
 from flask import Flask, Response
 from twilio import twiml
 ```
 
-In the above code we obtain os to pull in environment variables, Flask
+In the above code we obtain `os` to pull in environment variables, Flask
 library for our web application and the Twilio helper library for
 [TwiML](https://www.twilio.com/docs/api/twiml) which we’ll use to
 respond to incoming Twilio HTTP POST webhooks.
@@ -113,18 +119,18 @@ Portal](https://www.twilio.com/user/account/voice-messaging). The third
 environment variable is the support agent number. In this post, you can
 play the role of the support agent as we’re building the application. As
 the support agent, you’ll need to fill in your cell phone number for the
-SUPPORT_AGENT_NUMBER with the “+12025551234” format.
+`SUPPORT_AGENT_NUMBER` with the “+12025551234” format.
 
-``` twlo-code
+```py3
 ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')
 AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN', '')
 SUPPORT_AGENT_NUMBER = os.environ.get('SUPPORT_AGENT_NUMBER', '')
 ```
 
-Next we create the Flask application and add a simple route for ‘/’ so
+Next we create the Flask application and add a simple route for ‘`/`’ so
 we can ensure the app is running properly.
 
-``` twlo-code
+```py3
 app = Flask(__name__)
 
 @app.route('/')
@@ -135,7 +141,7 @@ def working():
 Finally let’s add a main function so the application runs on a port
 specified in an environment variable or defaults to 5000.
 
-``` twlo-code
+```py3
 if __name__ == '__main__':
     # first attempt to get the PORT environment variable, 
     # otherwise default to port 5000
@@ -148,12 +154,16 @@ if __name__ == '__main__':
 Save the file and we can run the Flask application using the following
 command.
 
+```console
 python app.py
+```
 
 The Flask server should display the following message if it starts up
 successfully through the above command.
 
+```console
 \* Running on http://127.0.0.1:5000/
+```
 
 We can now confirm our simple Flask app is running by going to
 <http://127.0.0.1:5000> in a web browser. If the application is running
@@ -165,23 +175,23 @@ write some code for that now. Stop the Flask server with CTRL-C and open
 the app.py file back up.
 
 Initially our support desk is going to be extremely basic. We’ll add a
-single route ( /call) that Twilio can POST to when a call comes into our
+single route ( `/call`) that Twilio can POST to when a call comes into our
 application. Whenever anyone calls our number we’ll forward their call
 (using the [verb](https://www.twilio.com/docs/api/twiml/dial)) to a
 single agent, Ender. Remember, you’ll be playing the role of Ender, so
-make sure to put your phone number into the SUPPORT_AGENT_NUMBER
+make sure to put your phone number into the `SUPPORT_AGENT_NUMBER`
 environment variable so your phone will ring whenever there’s a support
 call. In this function we’re using the Twilio Python helper library to
 generate our TwiML.
 
-Write the /call function as shown below highlighted between our previous
+Write the `/call` function as shown below highlighted between our previous
 app.py code. If you don’t want to have to write all the code, the
 [tutorial-step-2
 tag](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk/tree/tutorial-step-2)
 of our Git repo contains all the code up to this point including this
-new /call function.
+new `/call` function.
 
-``` twlo-code
+```py3
 @app.route('/')
 def working():
     return "Service desk up and running!"
@@ -201,16 +211,16 @@ if __name__ == '__main__':
     app.run(host='0.0.0.0', port=port)
 ```
 
-In order for Twilio to access our application and the critical /call
+In order for Twilio to access our application and the critical `/call`
 route, it needs to be exposed someplace publicly. For development
 purposes we can run app.py locally and use a tool like
-[Ngrok](https://ngrok.com/) to tunnel our localhost to the outside
+[Ngrok](https://ngrok.com/) to tunnel our `localhost` to the outside
 world.
 
-The reason why a localhost tunnel is necessary is that your development
+The reason why a `localhost` tunnel is necessary is that your development
 machine is likely behind a router that won’t allow direct inbound
-connections to your Flask application. We can get around this localhost
-issue with a localhost tunnel service, one of which is Ngrok. Sign up
+connections to your Flask application. We can get around this `localhost`
+issue with a `localhost` tunnel service, one of which is Ngrok. Sign up
 for Ngrok, [download the Ngrok tunnel application and install it on your
 development machine.](https://ngrok.com/download)
 
@@ -221,7 +231,9 @@ if you’re running Windows. On Linux and Mac OS X Ngrok can be run with
 the following command when you’re in the directory that Ngrok is located
 in.
 
+```console
 ./ngrok 5000
+```
 
 Ngrok will load up a screen like the one in the following screenshot.
 Take note of the unique https:// forwarding URL as we’ll need that again
@@ -239,7 +251,7 @@ configuration page with default values for voice and messaging will come
 up and look like the following screen.
 
 Now that the application is working properly we can take the Ngrok URL
-plus the /call route and paste it into our Twilio Request URL as shown
+plus the `/call` route and paste it into our Twilio Request URL as shown
 in the following screenshot:
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/QGFo1TLt-TCg2mA0fIYj3wObeGqxbYyBKp4HQ-PLCQi4Pl.width-500.png)
@@ -312,29 +324,31 @@ Activity set to “Idle” and Attributes with the following JSON. Make sure
 to replace the phone_number with your cell phone number if you want the
 calls to come to you for testing.
 
-{"training":\["voice"\], "phone_number":"+12025551234"}
+```json
+{"training":["voice"], "phone_number":"+12025551234"}
+```
 
-This JSON lets TaskRouter know the [skills and attributes of our
+This JSON lets `TaskRouter` know the [skills and attributes of our
 Worker](https://www.twilio.com/docs/taskrouter/workers). Your screen
 should look like the following and then it’s ready for you to press the
 “Save” button.
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/A1J5jG5RhOLKZdj7YZu45bv8Zl8ocVzSwsNjzaoW0QaVyA.width-500.png)
 
-Now that we have Workers, we’ll create a new TaskQueue. I bet you can
-guess what TaskQueues do... they queue our tasks based on priority and
+Now that we have Workers, we’ll create a new `TaskQueue`. I bet you can
+guess what `TaskQueue`s do... they queue our tasks based on priority and
 match them to workers with appropriate attributes. Let’s create a new
 TaskQueue called “Technical Phone Support”. There are few things we set
 here. The Reservation and Assignment Activity options let you tell
 TaskRouter which Activity a Worker should enter when they are reserved
 and assigned. The Target Workers option is a SQL-like query that lets us
-only assign Tasks in this TaskQueue to workers with certain attributes.
-For this TaskQueue, we only want to assign to workers that have been
+only assign Tasks in this `TaskQueue` to workers with certain attributes.
+For this `TaskQueue`, we only want to assign to workers that have been
 trained to handle voice tasks:
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/Ge4TBXAfeEou8TKexiNg1KwC74fHS3UPisGVkC5hC3MrRi.width-500.png)
 
-The next part of our TaskRouter app is a Workflow. Workflows examine
+The next part of our `TaskRouter` app is a Workflow. Workflows examine
 tasks as they come in and make sure they’re assigned to the appropriate
 TaskQueues. We’ll update the “Default Fifo Workflow” by clicking over to
 the Workflows tab and selecting the Workflow that was created as part of
@@ -343,19 +357,19 @@ our Workspace.
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/E1EZff0M_nyTUtuDH05R9IedAV6zOf6sYQBHz4vS1AesUy.width-500.png)
 
 In the Workflow configuration screen set the Assignment Callback URL to
-\[our-ngrok-forwarding-url\]/assign. We haven’t written the /assign
+`[our-ngrok-forwarding-url]/assign`. We haven’t written the `/assign`
 route yet but don’t worry we’ll write that in the next section of this
 post:
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/eCIwxzkh3YsQw49moU1D2yR-CP54In080nfaT9k_kcUe88.width-500.png)
 
-There are only two parts of our TaskRouter application we haven’t looked
+There are only two parts of our `TaskRouter` application we haven’t looked
 at yet – Tasks and Activities. Tasks are unique actions we need our
 agents to address – which in our case will be phone calls and SMS
 messages. We’ll be creating Tasks programmatically as phone calls or SMS
 messages come into our app.
 
-Activities represent the state of a Worker. By default, TaskRouter
+Activities represent the state of a Worker. By default, `TaskRouter`
 creates four common default Activities for you: Offline, Idle, Busy and
 Reserved. These are all we’ll need for our support desk. If Ender
 decides to grab lunch we can make sure his state is Offline so he
@@ -365,11 +379,11 @@ Great news! We’ve just hired our second support desk agent, Petra. If
 you don’t have a second phone sitting around to test with, you can
 quickly deploy a new instance of Twilio Client from [this github
 repo.](https://github.com/choppen5/twilio-client-quicker-starter) Let’s
-add Petra as a new Worker in our TaskRouter application. Set Petra’s
+add Petra as a new Worker in our `TaskRouter` application. Set Petra’s
 Attributes to a similar JSON string as Ender but with a different phone
 number.
 
-{"training":\["voice"\], "phone_number":"+12025556789"}
+`{"training":["voice"], "phone_number":"+12025556789"}`
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/SmuvjOZOAQQNWVc0XfnCrolc-UweurfVNrAEP3FWQ4GpCd.width-500.png)
 
@@ -377,14 +391,14 @@ number.
 
 We’re now ready to update our support desk to v2.0. We’ll update our
 Flask application to not just call Ender whenever a call comes in but
-instead let TaskRouter intelligently route that call to either Ender or
+instead let `TaskRouter` intelligently route that call to either Ender or
 Petra depending on who is available. I can only imagine [how excited
 Ender is](http://giphy.com/gifs/happy-excited-futbol-Tk1RH495RjYYM).
 
 To get v2.0 up and running we need to update the code in app.py file
 starting with a couple extra imports.
 
-``` twlo-code
+```py3
 import json
 import os
 from flask import Flask, Response
@@ -394,12 +408,12 @@ from twilio import twiml
 
 Our app.py file now needs a new environment variable for the Workspace
 SID and Workflow SID for our TaskRouter application. We can also replace
-the SUPPORT_AGENT_NUMBER environment variable with a new
-SUPPORT_DESK_NUMBER that will be our main support desk call in number
-instead of using Ender’s phone number. The SUPPORT_DESK_NUMBER will be
+the `SUPPORT_AGENT_NUMBER` environment variable with a new
+`SUPPORT_DESK_NUMBER` that will be our main support desk call in number
+instead of using Ender’s phone number. The `SUPPORT_DESK_NUMBER` will be
 the Twilio number we use for our support desk:
 
-``` twlo-code
+```py3
 ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')
 AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN', '')
 SUPPORT_DESK_NUMBER = os.environ.get('SUPPORT_DESK_NUMBER', '')
@@ -407,12 +421,12 @@ WORKSPACE_SID = os.environ.get('WORKSPACE_SID', '')
 WORKFLOW_SID = os.environ.get('WORKFLOW_SID', '')
 ```
 
-We also need to make a change to our /call route. Instead of using the
+We also need to make a change to our `/call` route. Instead of using the
 verb, we’ll now use the verb. This will allow us to pass the call to a
 TaskRouter Workflow in order to place the call into the appropriate
 TaskQueue.
 
-``` twlo-code
+```py3
 @app.route('/call', methods=['GET', 'POST'])
 def call():
     r = twiml.Response()
@@ -422,10 +436,10 @@ def call():
 
 The previous code will handle passing our call to our Workflow. Remember
 when we created our Workflow we set the Assignment Callback URL to the
-/assign route? Let’s create that route so our Workflow can function
+`/assign` route? Let’s create that route so our Workflow can function
 properly:
 
-``` twlo-code
+```py3
 @app.route('/assign', methods=['POST'])
 def assign():
     number = json.loads(request.form['WorkerAttributes'])['phone_number']
@@ -481,12 +495,12 @@ following JSON.
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/r_-K23sauTtV1rs01ScaYw2H_PVisQRBtG0hzvFwXmu3Ep.width-500.png)
 
 Giving Bean training on “sms” doesn’t mean he’ll automatically get SMS
-tasks. We still have to create a new TaskQueue for inbound messages and
+tasks. We still have to create a new `TaskQueue` for inbound messages and
 configure our Workflow handle routing those messages:
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/P-q7RBJRK5fuaH9JHMcpV1xTGXYIuA4YtiCo8d8Vwvhpcu.width-500.png)
 
-We also need to update our Workflow to include the new TaskQueue. Open
+We also need to update our Workflow to include the new `TaskQueue`. Open
 up our “Default Fifo Workflow”, scroll down to Routing Configuration and
 click “Add Filter”. We need two filters, one named Inbound SMS and the
 other called Inbound Calls. Inbound SMS will have a higher priority than
@@ -500,9 +514,9 @@ must be either zero or a positive integer. Higher numbers indicate
 higher priority.
 
 In order to handle text messages, we’ll need to add another route to our
-Flask app up to handle incoming messages, let’s call it /message:
+Flask app up to handle incoming messages, let’s call it `/message`:
 
-``` twlo-code
+```py3
 @app.route('/message', methods=['POST'])
 def message():
     r = twiml.Response()
@@ -511,7 +525,7 @@ def message():
 ```
 
 Let’s make sure our support desk number is configured for incoming
-messages by copying the Ngrok Forwarding URL plus /message into the
+messages by copying the Ngrok Forwarding URL plus `/message` into the
 Messaging Request URL.
 
 ![](https://twilio-cms-prod.s3.amazonaws.com/images/Bz2F-4n7f3SXf2Sl5B8bUEswb09kOVrx9tqjtvHy3qNUlc.width-500.png)
@@ -520,10 +534,10 @@ Right now we’re just responding to an incoming message but we need to
 add the code that creates a task when this message comes in. With voice
 calls, we added tasks using TwiML. For SMS, let’s add tasks using the
 TaskRouter REST API via the Python helper library. First we need to
-import the TwilioTaskRouterClient, the new client for working with
-TaskRouter.
+import the `TwilioTaskRouterClient`, the new client for working with
+`TaskRouter`.
 
-``` twlo-code
+```py3
 import json
 import os
 from flask import Flask, Response
@@ -542,13 +556,13 @@ tr_client = TwilioTaskRouterClient(account=ACCOUNT_SID, token=AUTH_TOKEN)
 app = Flask(__name__)
 ```
 
-Now we can use our TaskRouterClient to create a new task
+Now we can use our `TaskRouterClient` to create a new task
 programmatically. We want to make sure our task has all the attributes
 it needs to be able to be addressed by Bean. These attributes are a
 phone number (so he knows who to contact) and the body of the message
 (so he knows what the person is asking about):
 
-``` twlo-code
+```py3
 @app.route('/message', methods=['POST'])
 def message():
     task_attributes = {
@@ -563,13 +577,13 @@ def message():
     return Response(str(r), content_type='application/xml')
 ```
 
-We need to update our /assign route to make sure our Workflow properly
+We need to update our `/assign` route to make sure our Workflow properly
 supports SMS. We’ll look at the training attribute we set when we
 created our tasks to see if it’s an SMS message. If it is, we’ll use
 Twilio to forward the question to whatever agent is assigned with the
 task:
 
-``` twlo-code
+```py3
 @app.route('/assign', methods=['POST'])
 def assign():
     task_attrs = json.loads(request.form['TaskAttributes'])
@@ -598,11 +612,11 @@ they’re available again after the phone call ends. For an SMS, we need a
 mechanism to let Bean (or any other agent) tell us that they’ve
 completed a task. If we were going super low-fi the agent could update
 their status directly in the TaskRouter dashboard but that’s not how we
-roll at our excellent support desk. Let’s add code to our /message
+roll at our excellent support desk. Let’s add code to our `/message`
 endpoint that detects when one of our worker texts in the word ‘DONE’
 and closes out the tasks for us:
 
-``` twlo-code
+```py3
 @app.route('/message', methods=['POST'])
 def message():
     # check if one of our workers is completing a task
@@ -658,5 +672,5 @@ Rate this post
 
 Authors
 
--   ![](https://www.gravatar.com/avatar/3d5349571810cf24cd2c2fe905607464?d=https%3A%2F%2Fwww.twilio.com%2Fdocs%2Fstatic%2Fimg%2Fred-logo.b1b2f5399.png&s=40)
+- ![](https://www.gravatar.com/avatar/3d5349571810cf24cd2c2fe905607464?d=https%3A%2F%2Fwww.twilio.com%2Fdocs%2Fstatic%2Fimg%2Fred-logo.b1b2f5399.png&s=40)
     [Matt Makai](/blog/author/mmakai)
