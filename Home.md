@@ -7,25 +7,25 @@ their customers to connect. As developers, we have the opportunity to
 build applications that help facilitate these connections. But if you’ve
 built a support desk before, you know that writing the code that manages
 agent availability and integrates multiple channels of communication can
-be complicated. Twilio built TaskRouter to help make building this type
+be complicated. Twilio built `TaskRouter` to help make building this type
 of functionality in your applications a bit easier.
 
 In this post, we’ll show you specifically how to use the Twilio
-TaskRouter to build a support desk application that initially allows
+`TaskRouter` to build a support desk application that initially allows
 customers to contact you via phone. We’ll walk you through enhancing
 that application to scale to multiple agents and then add SMS as a
 second communication channel, routing each customer to the best agent
 for them.
 
 Before we start coding, be sure to pull up the [companion GitHub
-repository](https://github.com/makaimc/taskrouter-multi-channel-support-desk/)
+repository](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk/)
 with every step [pre-built and
-tagged](https://github.com/makaimc/taskrouter-multi-channel-support-desk/releases).
+tagged](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk/releases).
 You can also deploy our example support desk using this Heroku Deploy
 button below.
 
 [![Heroku deploy
-button](https://twilio-cms-prod.s3.amazonaws.com/images/button.width-500.png)](https://heroku.com/deploy?template=https://github.com/makaimc/taskrouter-multi-channel-support-desk)
+button](https://twilio-cms-prod.s3.amazonaws.com/images/button.width-500.png)](https://heroku.com/deploy?template=https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk)
 
 ## Our Tools
 
@@ -34,7 +34,7 @@ build our support desk:
 
 -   [Python](https://www.python.org/) to build and execute our
     application code which is also [available on
-    GitHub](https://github.com/makaimc/taskrouter-multi-channel-support-desk)
+    GitHub](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk)
 -   A [Twilio account](https://www.twilio.com/try-twilio) and at least
     one active [Twilio phone
     number](https://www.twilio.com/user/account/phone-numbers/incoming)
@@ -90,7 +90,7 @@ pip install twilio flask
 Now your environment is ready to execute Python code that relies on
 Flask and the Twilio helper library, so let’s write the code to make
 that work. There is also a [tagged GitHub repository
-available](https://github.com/makaimc/taskrouter-multi-channel-support-desk)
+available](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk)
 with this code in case you don’t want to type it all in. Let’s get
 started by creating a new file named app.py. At the top of our new file
 add the following imports.
@@ -177,7 +177,7 @@ generate our TwiML.
 Write the /call function as shown below highlighted between our previous
 app.py code. If you don’t want to have to write all the code, the
 [tutorial-step-2
-tag](https://github.com/makaimc/taskrouter-multi-channel-support-desk/tree/tutorial-step-2)
+tag](https://github.com/mavjav-edu/taskrouter-multi-channel-support-desk/tree/tutorial-step-2)
 of our Git repo contains all the code up to this point including this
 new /call function.
 
